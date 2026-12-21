@@ -10,6 +10,7 @@ import {
 import { getWorkerEnv } from "../env";
 import { SeedInventoryAdapter } from "../inventory/adapter";
 import type {
+  CollisionEstimateRecord,
   Dealership,
   FacetCounts,
   InventorySourceAdapter,
@@ -17,12 +18,14 @@ import type {
   OutboundClickRecord,
   SearchFilters,
   SearchResult,
+  ServiceAppointmentRecord,
   SyncRunRecord,
   VehicleAiContent,
   VehicleCondition,
   VehicleMedia,
   VehicleRecord,
   VehicleWithDetails,
+  WholesaleOfferRecord,
 } from "../types";
 
 // =============================================================================
@@ -85,6 +88,11 @@ const BOOTSTRAP_STATEMENTS = [
     dealer_vdp_url TEXT NOT NULL,
     slug TEXT NOT NULL UNIQUE,
     source_adapter TEXT NOT NULL DEFAULT 'seed',
+    days_in_stock INTEGER NOT NULL DEFAULT 18,
+    wholesale_eligible INTEGER NOT NULL DEFAULT 0,
+    wholesale_floor_cents INTEGER,
+    gvwr_lbs INTEGER,
+    section_179_eligible INTEGER NOT NULL DEFAULT 0,
     first_seen_at TEXT NOT NULL DEFAULT (datetime('now')),
     last_synced_at TEXT NOT NULL DEFAULT (datetime('now')),
     sold_at TEXT
@@ -152,6 +160,62 @@ const BOOTSTRAP_STATEMENTS = [
     started_at TEXT NOT NULL DEFAULT (datetime('now')),
     completed_at TEXT
   )`,
+  `CREATE TABLE IF NOT EXISTS wholesale_offers (
+    id TEXT PRIMARY KEY,
+    vin TEXT NOT NULL REFERENCES vehicles(vin),
+    buyer_type TEXT NOT NULL,
+    company_name TEXT NOT NULL,
+    contact_name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    phone TEXT,
+    dealer_license TEXT,
+    offer_amount_cents INTEGER NOT NULL,
+    auto_decision TEXT NOT NULL,
+    notes TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
+  `CREATE TABLE IF NOT EXISTS service_appointments (
+    id TEXT PRIMARY KEY,
+    dealership_id TEXT NOT NULL REFERENCES dealerships(id),
+    booking_channel TEXT NOT NULL DEFAULT 'web_ai',
+    service_category TEXT NOT NULL,
+    vehicle_year INTEGER NOT NULL,
+    vehicle_make TEXT NOT NULL,
+    vehicle_model TEXT NOT NULL,
+    vin TEXT,
+    mileage INTEGER,
+    preferred_slot TEXT NOT NULL,
+    customer_name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    loaner_requested INTEGER NOT NULL DEFAULT 0,
+    estimated_price_cents INTEGER,
+    notes TEXT,
+    status TEXT NOT NULL DEFAULT 'confirmed',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
+  `CREATE TABLE IF NOT EXISTS collision_estimates (
+    id TEXT PRIMARY KEY,
+    intake_type TEXT NOT NULL,
+    insurance_carrier TEXT,
+    claim_number TEXT,
+    adjuster_name TEXT,
+    customer_name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    vehicle_year INTEGER NOT NULL,
+    vehicle_make TEXT NOT NULL,
+    vehicle_model TEXT NOT NULL,
+    vin TEXT,
+    is_ev_or_hybrid INTEGER NOT NULL DEFAULT 0,
+    drivable INTEGER NOT NULL DEFAULT 1,
+    needs_tow INTEGER NOT NULL DEFAULT 0,
+    damage_area TEXT NOT NULL,
+    notes TEXT,
+    priority_tier TEXT NOT NULL DEFAULT 'standard',
+    status TEXT NOT NULL DEFAULT 'received',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
 ];
 
 // =============================================================================
@@ -165,6 +229,9 @@ interface MemoryStore {
   leads: LeadRecord[];
   outboundClicks: OutboundClickRecord[];
   syncRuns: SyncRunRecord[];
+  wholesaleOffers: WholesaleOfferRecord[];
+  serviceAppointments: ServiceAppointmentRecord[];
+  collisionEstimates: CollisionEstimateRecord[];
 }
 
 const memoryStore: MemoryStore = {
@@ -175,6 +242,9 @@ const memoryStore: MemoryStore = {
   leads: [],
   outboundClicks: [],
   syncRuns: [],
+  wholesaleOffers: [],
+  serviceAppointments: [],
+  collisionEstimates: [],
 };
 
 let d1Bootstrapped = false;
@@ -195,15 +265,36 @@ function buildDefaultMedia(v: VehicleRecord): VehicleMedia[] {
   }));
 }
 
+async function ensureVehicleExtensionColumns(db: D1Database): Promise<void> {
+  const alterStatements = [
+    "ALTER TABLE vehicles ADD COLUMN days_in_stock INTEGER NOT NULL DEFAULT 18",
+    "ALTER TABLE vehicles ADD COLUMN wholesale_eligible INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE vehicles ADD COLUMN wholesale_floor_cents INTEGER",
+    "ALTER TABLE vehicles ADD COLUMN gvwr_lbs INTEGER",
+    "ALTER TABLE vehicles ADD COLUMN section_179_eligible INTEGER NOT NULL DEFAULT 0",
+  ];
+  for (const sql of alterStatements) {
+    try {
+      await db.prepare(sql).run();
+    } catch {
+      // Column already exists
+    }
+  }
+}
+
 async function ensureInitialized(db?: D1Database): Promise<void> {
   if (db) {
     if (!d1Bootstrapped) {
       await db.batch(BOOTSTRAP_STATEMENTS.map((sql) => db.prepare(sql)));
+      await ensureVehicleExtensionColumns(db);
       const existing = await db
         .prepare("SELECT COUNT(*) as cnt FROM vehicles")
         .first<{ cnt: number }>();
+      const aged = await db
+        .prepare("SELECT COUNT(*) as cnt FROM vehicles WHERE wholesale_eligible = 1")
+        .first<{ cnt: number }>();
       d1Bootstrapped = true;
-      if (!existing || Number(existing.cnt) === 0) {
+      if (!existing || Number(existing.cnt) < 50 || !aged || Number(aged.cnt) === 0) {
         await seedDealershipsD1(db);
         await runInventorySync(new SeedInventoryAdapter(), { db });
       }
@@ -283,6 +374,7 @@ export async function runInventorySync(
   try {
     if (db) {
       await db.batch(BOOTSTRAP_STATEMENTS.map((sql) => db.prepare(sql)));
+      await ensureVehicleExtensionColumns(db);
       await seedDealershipsD1(db);
     }
 
@@ -337,8 +429,9 @@ export async function runInventorySync(
                 ev_range_miles, mileage, exterior_color, exterior_hex, interior_color,
                 seating_capacity, towing_capacity_lbs, msrp_cents, sale_price_cents,
                 previous_price_cents, features_json, highlights_json, dealer_vdp_url, slug,
-                source_adapter, first_seen_at, last_synced_at, sold_at
-              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                source_adapter, days_in_stock, wholesale_eligible, wholesale_floor_cents,
+                gvwr_lbs, section_179_eligible, first_seen_at, last_synced_at, sold_at
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
               ON CONFLICT(vin) DO UPDATE SET
                 stock_number = excluded.stock_number,
                 dealership_id = excluded.dealership_id,
@@ -356,6 +449,11 @@ export async function runInventorySync(
                 highlights_json = excluded.highlights_json,
                 dealer_vdp_url = excluded.dealer_vdp_url,
                 source_adapter = excluded.source_adapter,
+                days_in_stock = excluded.days_in_stock,
+                wholesale_eligible = excluded.wholesale_eligible,
+                wholesale_floor_cents = excluded.wholesale_floor_cents,
+                gvwr_lbs = excluded.gvwr_lbs,
+                section_179_eligible = excluded.section_179_eligible,
                 last_synced_at = excluded.last_synced_at,
                 sold_at = NULL`
             )
@@ -391,6 +489,11 @@ export async function runInventorySync(
               vehicle.dealerVdpUrl,
               vehicle.slug,
               vehicle.sourceAdapter,
+              vehicle.daysInStock,
+              vehicle.wholesaleEligible ? 1 : 0,
+              vehicle.wholesaleFloorCents ?? null,
+              vehicle.gvwrLbs ?? null,
+              vehicle.section179Eligible ? 1 : 0,
               vehicle.firstSeenAt,
               vehicle.lastSyncedAt,
               null
@@ -575,6 +678,11 @@ interface D1JoinedVehicleRow {
   dealer_vdp_url: string;
   slug: string;
   source_adapter: string;
+  days_in_stock: number | null;
+  wholesale_eligible: number | null;
+  wholesale_floor_cents: number | null;
+  gvwr_lbs: number | null;
+  section_179_eligible: number | null;
   first_seen_at: string;
   last_synced_at: string;
   sold_at: string | null;
@@ -623,6 +731,11 @@ function hydrateJoinedRow(row: D1JoinedVehicleRow): VehicleWithDetails {
     dealerVdpUrl: row.dealer_vdp_url,
     slug: row.slug,
     sourceAdapter: row.source_adapter,
+    daysInStock: Number(row.days_in_stock ?? 18),
+    wholesaleEligible: Number(row.wholesale_eligible ?? 0) === 1,
+    wholesaleFloorCents: row.wholesale_floor_cents ?? undefined,
+    gvwrLbs: row.gvwr_lbs ?? undefined,
+    section179Eligible: Number(row.section_179_eligible ?? 0) === 1,
     firstSeenAt: row.first_seen_at,
     lastSyncedAt: row.last_synced_at,
     soldAt: row.sold_at ?? undefined,
@@ -1250,4 +1363,337 @@ export async function getCampusStats(): Promise<{
       };
     }),
   };
+}
+
+// =============================================================================
+// Pillar 1: Aged-Unit Wholesale & Liquidation Offers
+// =============================================================================
+export async function getWholesaleEligibleVehicles(): Promise<
+  VehicleWithDetails[]
+> {
+  const all = await getAllVehicles();
+  return all
+    .filter((v) => v.wholesaleEligible || (v.condition !== "new" && v.daysInStock >= 55))
+    .sort((a, b) => b.daysInStock - a.daysInStock);
+}
+
+export async function saveWholesaleOffer(
+  offer: WholesaleOfferRecord
+): Promise<WholesaleOfferRecord> {
+  const env = await getWorkerEnv();
+  await ensureInitialized(env.DB);
+
+  if (env.DB) {
+    await env.DB.prepare(
+      `INSERT INTO wholesale_offers (
+        id, vin, buyer_type, company_name, contact_name, email, phone,
+        dealer_license, offer_amount_cents, auto_decision, notes, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(
+        offer.id,
+        offer.vin,
+        offer.buyerType,
+        offer.companyName,
+        offer.contactName,
+        offer.email,
+        offer.phone ?? null,
+        offer.dealerLicense ?? null,
+        offer.offerAmountCents,
+        offer.autoDecision,
+        offer.notes ?? null,
+        offer.createdAt
+      )
+      .run();
+    return offer;
+  }
+
+  memoryStore.wholesaleOffers.unshift(offer);
+  return offer;
+}
+
+export async function listWholesaleOffers(
+  limit = 30
+): Promise<WholesaleOfferRecord[]> {
+  const env = await getWorkerEnv();
+  await ensureInitialized(env.DB);
+
+  if (env.DB) {
+    const res = await env.DB.prepare(
+      "SELECT * FROM wholesale_offers ORDER BY created_at DESC LIMIT ?"
+    )
+      .bind(limit)
+      .all<Record<string, unknown>>();
+    return (res.results ?? []).map((r) => ({
+      id: String(r.id),
+      vin: String(r.vin),
+      buyerType: String(r.buyer_type) as WholesaleOfferRecord["buyerType"],
+      companyName: String(r.company_name),
+      contactName: String(r.contact_name),
+      email: String(r.email),
+      phone: r.phone ? String(r.phone) : undefined,
+      dealerLicense: r.dealer_license ? String(r.dealer_license) : undefined,
+      offerAmountCents: Number(r.offer_amount_cents),
+      autoDecision: String(r.auto_decision) as WholesaleOfferRecord["autoDecision"],
+      notes: r.notes ? String(r.notes) : undefined,
+      createdAt: String(r.created_at),
+    }));
+  }
+
+  return memoryStore.wholesaleOffers.slice(0, limit);
+}
+
+// =============================================================================
+// Pillar 2: 24/7 Service & Parts Automation
+// =============================================================================
+export const SERVICE_MENU_CATALOG = [
+  {
+    category: "oil_maintenance",
+    name: "Full-Synthetic Oil, Filter & Multi-Point Inspection",
+    priceDollars: 79,
+    durationMinutes: 45,
+    brands: "Buick, GMC, VW, Volvo & All Makes",
+    bayType: "Express Lane",
+  },
+  {
+    category: "ev_battery_service",
+    name: "EV & Plug-In Hybrid High-Voltage Health Check & Coolant Inspection",
+    priceDollars: 129,
+    durationMinutes: 60,
+    brands: "Volvo EX40/EX30/T8 Recharge & VW ID.4 Certified",
+    bayType: "High-Voltage EV Bay",
+  },
+  {
+    category: "brakes_tires",
+    name: "4-Wheel Alignment, Tire Rotation & Winter Tread Check",
+    priceDollars: 139,
+    durationMinutes: 60,
+    brands: "All Makes · AWD/4WD Calibration Included",
+    bayType: "Alignment & Chassis Bay",
+  },
+  {
+    category: "factory_recall",
+    name: "Factory Warranty, Software Update & Recall Service",
+    priceDollars: 0,
+    durationMinutes: 60,
+    brands: "Buick, GMC, Volkswagen & Volvo Authorized",
+    bayType: "Master Certified Bay",
+  },
+  {
+    category: "oem_parts_order",
+    name: "OEM Parts Reservation & Same-Day Counter / Curbside Pickup",
+    priceDollars: 0,
+    durationMinutes: 15,
+    brands: "Genuine GM, VW & Volvo OEM Parts",
+    bayType: "Parts Express Desk",
+  },
+] as const;
+
+export function getAvailableServiceSlots(): Array<{
+  slotId: string;
+  label: string;
+  bayType: string;
+  spotsRemaining: number;
+}> {
+  const now = new Date();
+  const slots: Array<{
+    slotId: string;
+    label: string;
+    bayType: string;
+    spotsRemaining: number;
+  }> = [];
+
+  for (let dayOffset = 1; dayOffset <= 4; dayOffset++) {
+    const d = new Date(now.getTime() + dayOffset * 86400000);
+    if (d.getDay() === 0) continue; // Closed Sundays
+    const dateStr = d.toISOString().slice(0, 10);
+    const dayLabel = d.toLocaleDateString("en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+    });
+
+    for (const [time, bay, spots] of [
+      ["08:00 AM", "Express & Master Bays", 3],
+      ["10:30 AM", "EV High-Voltage & Alignment Bays", 2],
+      ["01:30 PM", "All-Makes & Fleet Service Bays", 4],
+      ["04:00 PM", "Express Oil & Parts Pickup", 3],
+    ] as const) {
+      slots.push({
+        slotId: `${dateStr} ${time}`,
+        label: `${dayLabel} · ${time}`,
+        bayType: bay,
+        spotsRemaining: spots,
+      });
+    }
+  }
+  return slots;
+}
+
+export async function saveServiceAppointment(
+  appt: ServiceAppointmentRecord
+): Promise<ServiceAppointmentRecord> {
+  const env = await getWorkerEnv();
+  await ensureInitialized(env.DB);
+
+  if (env.DB) {
+    await env.DB.prepare(
+      `INSERT INTO service_appointments (
+        id, dealership_id, booking_channel, service_category, vehicle_year,
+        vehicle_make, vehicle_model, vin, mileage, preferred_slot, customer_name,
+        email, phone, loaner_requested, estimated_price_cents, notes, status, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(
+        appt.id,
+        appt.dealershipId,
+        appt.bookingChannel,
+        appt.serviceCategory,
+        appt.vehicleYear,
+        appt.vehicleMake,
+        appt.vehicleModel,
+        appt.vin ?? null,
+        appt.mileage ?? null,
+        appt.preferredSlot,
+        appt.customerName,
+        appt.email,
+        appt.phone,
+        appt.loanerRequested ? 1 : 0,
+        appt.estimatedPriceCents ?? null,
+        appt.notes ?? null,
+        appt.status,
+        appt.createdAt
+      )
+      .run();
+    return appt;
+  }
+
+  memoryStore.serviceAppointments.unshift(appt);
+  return appt;
+}
+
+export async function listServiceAppointments(
+  limit = 30
+): Promise<ServiceAppointmentRecord[]> {
+  const env = await getWorkerEnv();
+  await ensureInitialized(env.DB);
+
+  if (env.DB) {
+    const res = await env.DB.prepare(
+      "SELECT * FROM service_appointments ORDER BY created_at DESC LIMIT ?"
+    )
+      .bind(limit)
+      .all<Record<string, unknown>>();
+    return (res.results ?? []).map((r) => ({
+      id: String(r.id),
+      dealershipId: String(r.dealership_id),
+      bookingChannel: String(r.booking_channel) as ServiceAppointmentRecord["bookingChannel"],
+      serviceCategory: String(r.service_category) as ServiceAppointmentRecord["serviceCategory"],
+      vehicleYear: Number(r.vehicle_year),
+      vehicleMake: String(r.vehicle_make),
+      vehicleModel: String(r.vehicle_model),
+      vin: r.vin ? String(r.vin) : undefined,
+      mileage: r.mileage ? Number(r.mileage) : undefined,
+      preferredSlot: String(r.preferred_slot),
+      customerName: String(r.customer_name),
+      email: String(r.email),
+      phone: String(r.phone),
+      loanerRequested: Number(r.loaner_requested ?? 0) === 1,
+      estimatedPriceCents: r.estimated_price_cents
+        ? Number(r.estimated_price_cents)
+        : undefined,
+      notes: r.notes ? String(r.notes) : undefined,
+      status: String(r.status) as ServiceAppointmentRecord["status"],
+      createdAt: String(r.created_at),
+    }));
+  }
+
+  return memoryStore.serviceAppointments.slice(0, limit);
+}
+
+// =============================================================================
+// Pillar 3: B2B & B2C OEM-Certified Collision Center
+// =============================================================================
+export async function saveCollisionEstimate(
+  est: CollisionEstimateRecord
+): Promise<CollisionEstimateRecord> {
+  const env = await getWorkerEnv();
+  await ensureInitialized(env.DB);
+
+  if (env.DB) {
+    await env.DB.prepare(
+      `INSERT INTO collision_estimates (
+        id, intake_type, insurance_carrier, claim_number, adjuster_name,
+        customer_name, email, phone, vehicle_year, vehicle_make, vehicle_model,
+        vin, is_ev_or_hybrid, drivable, needs_tow, damage_area, notes,
+        priority_tier, status, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(
+        est.id,
+        est.intakeType,
+        est.insuranceCarrier ?? null,
+        est.claimNumber ?? null,
+        est.adjusterName ?? null,
+        est.customerName,
+        est.email,
+        est.phone,
+        est.vehicleYear,
+        est.vehicleMake,
+        est.vehicleModel,
+        est.vin ?? null,
+        est.isEvOrHybrid ? 1 : 0,
+        est.drivable ? 1 : 0,
+        est.needsTow ? 1 : 0,
+        est.damageArea,
+        est.notes ?? null,
+        est.priorityTier,
+        est.status,
+        est.createdAt
+      )
+      .run();
+    return est;
+  }
+
+  memoryStore.collisionEstimates.unshift(est);
+  return est;
+}
+
+export async function listCollisionEstimates(
+  limit = 30
+): Promise<CollisionEstimateRecord[]> {
+  const env = await getWorkerEnv();
+  await ensureInitialized(env.DB);
+
+  if (env.DB) {
+    const res = await env.DB.prepare(
+      "SELECT * FROM collision_estimates ORDER BY created_at DESC LIMIT ?"
+    )
+      .bind(limit)
+      .all<Record<string, unknown>>();
+    return (res.results ?? []).map((r) => ({
+      id: String(r.id),
+      intakeType: String(r.intake_type) as CollisionEstimateRecord["intakeType"],
+      insuranceCarrier: r.insurance_carrier ? String(r.insurance_carrier) : undefined,
+      claimNumber: r.claim_number ? String(r.claim_number) : undefined,
+      adjusterName: r.adjuster_name ? String(r.adjuster_name) : undefined,
+      customerName: String(r.customer_name),
+      email: String(r.email),
+      phone: String(r.phone),
+      vehicleYear: Number(r.vehicle_year),
+      vehicleMake: String(r.vehicle_make),
+      vehicleModel: String(r.vehicle_model),
+      vin: r.vin ? String(r.vin) : undefined,
+      isEvOrHybrid: Number(r.is_ev_or_hybrid ?? 0) === 1,
+      drivable: Number(r.drivable ?? 1) === 1,
+      needsTow: Number(r.needs_tow ?? 0) === 1,
+      damageArea: String(r.damage_area),
+      notes: r.notes ? String(r.notes) : undefined,
+      priorityTier: String(r.priority_tier) as CollisionEstimateRecord["priorityTier"],
+      status: String(r.status) as CollisionEstimateRecord["status"],
+      createdAt: String(r.created_at),
+    }));
+  }
+
+  return memoryStore.collisionEstimates.slice(0, limit);
 }

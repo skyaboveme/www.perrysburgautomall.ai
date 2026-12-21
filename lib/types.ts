@@ -106,6 +106,11 @@ export interface VehicleRecord {
   dealerVdpUrl: string;
   slug: string;
   sourceAdapter: string;
+  daysInStock: number;
+  wholesaleEligible: boolean;
+  wholesaleFloorCents?: number;
+  gvwrLbs?: number;
+  section179Eligible: boolean;
   firstSeenAt: string;
   lastSyncedAt: string;
   soldAt?: string;
@@ -259,6 +264,78 @@ export interface RawVehicleRecord {
   highlights: string[];
   dealerVdpUrl: string;
   imageUrls?: string[];
+  daysInStock?: number;
+  wholesaleFloorDollars?: number;
+  gvwrLbs?: number;
+  section179Eligible?: boolean;
+}
+
+export interface WholesaleOfferRecord {
+  id: string;
+  vin: string;
+  buyerType: "dealer" | "wholesaler" | "ai_buyer_bot" | "auction_network";
+  companyName: string;
+  contactName: string;
+  email: string;
+  phone?: string;
+  dealerLicense?: string;
+  offerAmountCents: number;
+  autoDecision: "auto_accept_review" | "counter_ready" | "below_floor";
+  notes?: string;
+  createdAt: string;
+}
+
+export interface ServiceAppointmentRecord {
+  id: string;
+  dealershipId: string;
+  bookingChannel: "web_ai" | "external_agent_api" | "parts_desk";
+  serviceCategory:
+    | "oil_maintenance"
+    | "ev_battery_service"
+    | "brakes_tires"
+    | "factory_recall"
+    | "oem_parts_order";
+  vehicleYear: number;
+  vehicleMake: string;
+  vehicleModel: string;
+  vin?: string;
+  mileage?: number;
+  preferredSlot: string;
+  customerName: string;
+  email: string;
+  phone: string;
+  loanerRequested: boolean;
+  estimatedPriceCents?: number;
+  notes?: string;
+  status: "confirmed" | "pending";
+  createdAt: string;
+}
+
+export interface CollisionEstimateRecord {
+  id: string;
+  intakeType: "b2c_driver" | "b2b_adjuster" | "tow_emergency";
+  insuranceCarrier?: string;
+  claimNumber?: string;
+  adjusterName?: string;
+  customerName: string;
+  email: string;
+  phone: string;
+  vehicleYear: number;
+  vehicleMake: string;
+  vehicleModel: string;
+  vin?: string;
+  isEvOrHybrid: boolean;
+  drivable: boolean;
+  needsTow: boolean;
+  damageArea: string;
+  notes?: string;
+  priorityTier:
+    | "oem_ev_priority"
+    | "adjuster_fast_track"
+    | "tow_urgent"
+    | "standard";
+  status: "received" | "scheduled";
+  createdAt: string;
 }
 
 export interface InventorySourceAdapter {

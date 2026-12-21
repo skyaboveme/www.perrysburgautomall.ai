@@ -226,6 +226,27 @@ function buildGroundedFallbackReply(
 ): string {
   const lower = query.toLowerCase();
 
+  if (/\b(doc fee|fee|fees|transparent|rating|reviews|trust|hidden|add-?on)\b/.test(lower)) {
+    const ts = SITE_CONFIG.trustSignals;
+    return `**Perrysburg Auto Mall — Grade-${ts.transparencyGrade} Pricing Transparency:**\n\n• **Low $${ts.docFeeDollars} Ohio Doc Fee** (saving buyers ~$${ts.toledoAvgDocFeeDollars - ts.docFeeDollars} vs. Toledo-area dealers charging $${ts.toledoAvgDocFeeDollars}+)\n• **${ts.ratingValue}★ Verified Rating** across ${ts.reviewCount.toLocaleString()}+ local reviews\n• **$0 Mandatory Junk Add-Ons** on online prices\n\nVisit **/trust-transparency** for our full fee comparison or browse any vehicle below to see the exact pre-tax subtotal including the $${ts.docFeeDollars} doc fee.`;
+  }
+
+  if (/\b(service|oil change|brake|tire|alignment|recall|parts|maintenance|appointment)\b/.test(lower)) {
+    return `You can book factory-certified service or reserve genuine GM, VW & Volvo OEM parts **24/7 with zero wait** at **/service-parts**:\n\n• **Full-Synthetic Oil & Inspection:** $79 (45 min Express Lane)\n• **4-Wheel Alignment & Rotation:** $139\n• **EV & Plug-In Hybrid High-Voltage Health Check:** $129\n• **Factory Warranty & Recalls:** $0\n\nService Hours: Mon–Fri 7:30 AM – 6:00 PM · Sat 8:00 AM – 2:00 PM at ${SITE_CONFIG.campusAddress}.`;
+  }
+
+  if (/\b(collision|body shop|accident|dent|bumper|insurance|adjuster|tow|crash)\b/.test(lower)) {
+    return `**Perrysburg Auto Mall OEM-Certified Collision & EV Body Shop (/collision)** specializes in high-margin factory-certified repairs:\n\n• **Volvo Certified Collision Facility** & **EV/Aluminum High-Voltage Safe Bays**\n• **In-House ADAS Radar & Camera Calibration** (Super Cruise, Pilot Assist, IQ.DRIVE)\n• **B2B Insurance Adjuster Fast-Track (30-Min SLA)** & **24/7 Stranded Tow-In Intake (15-Min SLA)**\n\nSubmit a fast-track estimate or dispatch a tow at **/collision** or call ${SITE_CONFIG.mainPhone}.`;
+  }
+
+  if (/\b(section 179|tax|write-?off|commercial|fleet|upfit|contractor|gvwr)\b/.test(lower)) {
+    return `Our **Commercial & Fleet Hub (/commercial-fleet)** carries Section 179-eligible (>6,000 lb GVWR) work trucks, 12-ft box vans, chassis cabs, and heavy SUVs right off I-75:\n\n• Instant **Section 179 Tax Write-Off Estimator** + Contractor Upfit Matrix (HVAC, Plumbing, Plow, Delivery)\n• Live stock includes GMC Sierra 2500HD/3500HD Duramax, GMC Savana 2500/3500, and AWD Ford Transit-250.\n\nExplore matching commercial trucks below or open **/commercial-fleet** to run your exact tax write-off estimate.`;
+  }
+
+  if (/\b(wholesale|aged|liquidation|buy bid|auction|dealer trade)\b/.test(lower)) {
+    return `Licensed dealers, wholesalers, and sourcing desks can inspect our **55+ day aged pre-owned units** and submit automated cash buy-bids 24/7 at **/wholesale** (or via **GET /api/v1/wholesale** and **POST /api/wholesale/offers**) with instant floor-price decisioning.`;
+  }
+
   if (/\b(hours|open|address|where|location|directions|phone)\b/.test(lower)) {
     return `**Perrysburg Auto Mall** is located at **${SITE_CONFIG.campusAddress}** (right off I-75 / US-20), unifying **Cronin Buick GMC**, **Volkswagen of Perrysburg**, **Volvo Cars of Perrysburg**, and our **Pre-Owned & Commercial Center** on one campus.\n\n• **Sales Hours:** Mon–Thu 9:00 AM – 8:00 PM · Fri 9:00 AM – 6:00 PM · Sat 9:00 AM – 5:00 PM\n• **Main Phone:** ${SITE_CONFIG.mainPhone}\n\nYou can test drive vehicles across multiple brands in a single visit. Ask me to narrow down vehicles by budget, AWD, 3-row seating, or EV/hybrid range!`;
   }

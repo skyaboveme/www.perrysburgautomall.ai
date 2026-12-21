@@ -122,15 +122,17 @@ export default async function HomePage() {
                 Used
               </p>
             </div>
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-4">
-              <dt className="text-xs font-medium text-slate-400">
-                Campus Starting Price
+            <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/30 p-4">
+              <dt className="text-xs font-medium text-emerald-300">
+                Grade-A Transparency
               </dt>
               <dd className="mt-1 text-2xl font-extrabold text-emerald-400">
-                {formatDollars(stats.minPriceDollars * 100)}
+                ${SITE_CONFIG.trustSignals.docFeeDollars} Doc Fee
               </dd>
-              <p className="mt-0.5 text-[11px] text-slate-400">
-                Up to {formatDollars(stats.maxPriceDollars * 100)} luxury/HD
+              <p className="mt-0.5 text-[11px] text-slate-300">
+                {SITE_CONFIG.trustSignals.ratingValue}★ (
+                {SITE_CONFIG.trustSignals.reviewCount.toLocaleString()}+ reviews)
+                · $0 Junk Add-Ons
               </p>
             </div>
             <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-4">
@@ -146,16 +148,75 @@ export default async function HomePage() {
             </div>
             <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-4">
               <dt className="text-xs font-medium text-slate-400">
-                Recent Price Drops
+                Campus Starting Price
               </dt>
               <dd className="mt-1 text-2xl font-extrabold text-amber-300">
-                {stats.priceDropCount} Specials
+                {formatDollars(stats.minPriceDollars * 100)}
               </dd>
               <p className="mt-0.5 text-[11px] text-slate-400">
-                Updated live from campus inventory
+                {stats.priceDropCount} Price Drops · Up to{" "}
+                {formatDollars(stats.maxPriceDollars * 100)}
               </p>
             </div>
           </dl>
+        </div>
+      </section>
+
+      {/* FULL-CAMPUS SPECIALIZED HUBS (ALL 7 PILLARS) */}
+      <section className="mx-auto max-w-7xl px-4 pt-12 sm:px-6">
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            {
+              href: "/compare",
+              badge: "4-Brand Conquest",
+              title: "Compare Buick, GMC, VW & Volvo",
+              desc: "Cross-shop all four franchises side-by-side with direct OEM site routing.",
+            },
+            {
+              href: "/service-parts",
+              badge: "24/7 Fixed-Ops",
+              title: "Automated Service Bays & OEM Parts",
+              desc: "Book Express Oil, Alignment, or High-Voltage EV bays 24/7 with zero hold time.",
+            },
+            {
+              href: "/collision",
+              badge: "Volvo & EV Certified",
+              title: "B2B & B2C OEM Collision Center",
+              desc: "Aluminum & EV-safe body shop, in-house ADAS calibration & insurance fast-track.",
+            },
+            {
+              href: "/commercial-fleet",
+              badge: "Section 179 Fleet",
+              title: "Commercial Trucks, Vans & Tax Estimator",
+              desc: "Instant Section 179 tax write-off calculator + ready-to-work contractor upfits.",
+            },
+            {
+              href: "/ev-hybrid",
+              badge: "EV Ownership Matrix",
+              title: "Northwest Ohio EV & Plug-In Hybrid Hub",
+              desc: "Compare winter heat-pump range, Ohio utility charging costs & factory EV service.",
+            },
+            {
+              href: "/trust-transparency",
+              badge: "Grade-A · $385 Doc Fee",
+              title: "4.7★ Trust & Transparent Pricing",
+              desc: "Low $385 Ohio doc fee, zero mandatory add-ons & aged-unit wholesale desk.",
+            },
+          ].map((hub) => (
+            <Link
+              key={hub.href}
+              href={hub.href}
+              className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md"
+            >
+              <span className="inline-flex rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold text-sky-800">
+                {hub.badge}
+              </span>
+              <h2 className="mt-2.5 text-base font-extrabold text-slate-950 group-hover:text-sky-700">
+                {hub.title}
+              </h2>
+              <p className="mt-1 text-xs leading-5 text-slate-600">{hub.desc}</p>
+            </Link>
+          ))}
         </div>
       </section>
 

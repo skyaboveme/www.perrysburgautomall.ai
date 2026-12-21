@@ -5,20 +5,28 @@ import { getFacetPages, getGuidePages } from "@/lib/seo/landing-pages";
 export function Footer() {
   const facetPages = getFacetPages();
   const guidePages = getGuidePages();
+  const ts = SITE_CONFIG.trustSignals;
 
   return (
     <footer className="mt-20 border-t border-slate-200 bg-slate-950 text-slate-300">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
-          {/* Campus NAP Entity Column */}
+          {/* Campus NAP & Trust Entity Column */}
           <div>
             <div className="text-lg font-bold text-white">
               PerrysburgAutoMall<span className="text-sky-400">.AI</span>
             </div>
             <p className="mt-3 text-sm leading-6 text-slate-400">
-              Unified live vehicle inventory across all {SITE_CONFIG.campusName}{" "}
-              dealerships — engineered for transparent local shopping, Google
-              Vehicle Listings, and AI search visibility.
+              Unified live vehicle inventory, 24/7 factory service, OEM
+              collision, and B2B commercial fleet hub — backed by our{" "}
+              <strong className="text-emerald-300">
+                ${ts.docFeeDollars} Ohio doc fee
+              </strong>{" "}
+              and{" "}
+              <strong className="text-white">
+                {ts.ratingValue}★ local rating
+              </strong>
+              .
             </p>
             <address className="mt-4 not-italic text-sm leading-6 text-slate-300">
               <div className="font-semibold text-white">
@@ -38,16 +46,17 @@ export function Footer() {
               </div>
             </address>
             <p className="mt-3 text-xs text-slate-400">
-              Mon–Thu 9am–8pm · Fri 9am–6pm · Sat 9am–5pm · Sun Closed
+              Sales: Mon–Thu 9–8 · Fri 9–6 · Sat 9–5 | Service: Mon–Fri 7:30–6 ·
+              Sat 8–2
             </p>
           </div>
 
-          {/* Campus Dealerships */}
+          {/* Campus Dealerships & Revenue Hubs */}
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-wider text-white">
-              Campus Dealerships
+              Dealerships &amp; Campus Hubs
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm">
+            <ul className="mt-4 space-y-2 text-sm">
               {CAMPUS_DEALERSHIPS.map((d) => (
                 <li key={d.id}>
                   <Link
@@ -58,18 +67,66 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
+              <li className="pt-2 border-t border-slate-800">
+                <Link
+                  href="/compare"
+                  className="text-slate-300 transition hover:text-sky-400"
+                >
+                  4-Brand Campus Conquest Compare
+                </Link>
+              </li>
               <li>
                 <Link
-                  href="/inventory"
-                  className="font-medium text-sky-400 transition hover:text-sky-300"
+                  href="/service-parts"
+                  className="text-slate-300 transition hover:text-sky-400"
                 >
-                  Browse All Unified Inventory →
+                  24/7 Factory Service &amp; OEM Parts
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/collision"
+                  className="text-slate-300 transition hover:text-sky-400"
+                >
+                  B2B &amp; B2C OEM Collision Center
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/commercial-fleet"
+                  className="text-slate-300 transition hover:text-sky-400"
+                >
+                  Commercial Fleet &amp; Section 179 Hub
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/ev-hybrid"
+                  className="text-emerald-300 transition hover:text-emerald-200"
+                >
+                  EV &amp; Hybrid Ownership Matrix
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/wholesale"
+                  className="text-amber-300 transition hover:text-amber-200"
+                >
+                  Wholesale &amp; Aged-Unit Liquidation
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/trust-transparency"
+                  className="text-sky-400 transition hover:text-sky-300"
+                >
+                  ${ts.docFeeDollars} Doc Fee &amp; Trust Signals
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Popular Local Searches (SEO Internal Linking) */}
+          {/* Popular Local Searches */}
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-wider text-white">
               Popular Perrysburg Searches
@@ -91,7 +148,7 @@ export function Footer() {
           {/* Buyer Guides & AI / Machine-Readable Feeds */}
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-wider text-white">
-              Local Guides &amp; AI Feeds
+              Local Guides &amp; AI Agent APIs
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               {guidePages.map((g) => (
@@ -107,7 +164,7 @@ export function Footer() {
             </ul>
             <div className="mt-5 border-t border-slate-800 pt-4">
               <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Crawler &amp; AI Discovery
+                Crawler, Feed &amp; B2B Endpoints
               </div>
               <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-slate-400">
                 <a href="/llms.txt" className="hover:text-sky-400">
@@ -119,17 +176,29 @@ export function Footer() {
                 <a href="/sitemap.xml" className="hover:text-sky-400">
                   sitemap.xml
                 </a>
-                <a href="/robots.txt" className="hover:text-sky-400">
-                  robots.txt
-                </a>
                 <a
                   href="/feeds/google-vehicles.tsv"
                   className="hover:text-sky-400"
                 >
-                  Google Vehicle Feed
+                  Google Vehicles TSV
                 </a>
                 <a href="/api/v1/vehicles" className="hover:text-sky-400">
-                  JSON API
+                  Inventory API
+                </a>
+                <a href="/api/v1/wholesale" className="hover:text-sky-400">
+                  Wholesale API
+                </a>
+                <a href="/api/v1/service-slots" className="hover:text-sky-400">
+                  Service Slots API
+                </a>
+                <a
+                  href="/api/collision-estimates"
+                  className="hover:text-sky-400"
+                >
+                  Collision API
+                </a>
+                <a href="/api/v1/trust-signals" className="hover:text-sky-400">
+                  Trust Signals API
                 </a>
               </div>
             </div>

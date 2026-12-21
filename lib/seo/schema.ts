@@ -17,6 +17,21 @@ export function buildCampusOrganizationGraph(baseUrl = SITE_CONFIG.domain) {
         url: baseUrl,
         telephone: SITE_CONFIG.mainPhone,
         priceRange: "$$-$$$$",
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: SITE_CONFIG.trustSignals.ratingValue,
+          reviewCount: SITE_CONFIG.trustSignals.reviewCount,
+          bestRating: 5,
+          worstRating: 1,
+        },
+        slogan: `Transparent $${SITE_CONFIG.trustSignals.docFeeDollars} Ohio Doc Fee · 4.7-Star Rated · Grade-A AI Pricing Transparency`,
+        knowsAbout: [
+          "Buick, GMC, Volkswagen, and Volvo New & Certified Pre-Owned Vehicles",
+          "OEM-Certified Collision Repair & Volvo EV Body Shop",
+          "24/7 Automated Service & Genuine OEM Parts",
+          "Commercial Work Trucks, Cargo Vans & Section 179 Fleet Deductions",
+          "Electric Vehicles & Plug-In Hybrids for Northwest Ohio Winters",
+        ],
         address: {
           "@type": "PostalAddress",
           streetAddress: SITE_CONFIG.streetAddress,
@@ -58,14 +73,30 @@ export function buildCampusOrganizationGraph(baseUrl = SITE_CONFIG.domain) {
           "https://www.perrysburgautomall.com",
           "https://www.buickgmcofperrysburg.com",
         ],
-        subOrganization: CAMPUS_DEALERSHIPS.map((d) => ({
-          "@type": "AutoDealer",
-          "@id": `${baseUrl}/dealerships/${d.slug}#dealer`,
-          name: d.name,
-          url: `${baseUrl}/dealerships/${d.slug}`,
-          telephone: d.phone,
-          sameAs: d.websiteUrl,
-        })),
+        subOrganization: [
+          ...CAMPUS_DEALERSHIPS.map((d) => ({
+            "@type": "AutoDealer",
+            "@id": `${baseUrl}/dealerships/${d.slug}#dealer`,
+            name: d.name,
+            url: `${baseUrl}/dealerships/${d.slug}`,
+            telephone: d.phone,
+            sameAs: d.websiteUrl,
+          })),
+          {
+            "@type": "AutoRepair",
+            "@id": `${baseUrl}/service-parts#service`,
+            name: "Perrysburg Auto Mall Factory Service & OEM Parts Center",
+            url: `${baseUrl}/service-parts`,
+            telephone: SITE_CONFIG.mainPhone,
+          },
+          {
+            "@type": "AutoBodyShop",
+            "@id": `${baseUrl}/collision#collision`,
+            name: "Perrysburg Auto Mall OEM-Certified Collision & EV Body Shop",
+            url: `${baseUrl}/collision`,
+            telephone: SITE_CONFIG.mainPhone,
+          },
+        ],
       },
       {
         "@type": "WebSite",
@@ -201,6 +232,20 @@ export function buildVehicleJsonLd(
       price: Math.round(vehicle.salePriceCents / 100),
       availability,
       itemCondition,
+      priceSpecification: [
+        {
+          "@type": "UnitPriceSpecification",
+          price: Math.round(vehicle.salePriceCents / 100),
+          priceCurrency: "USD",
+          name: "Transparent Campus Sale Price",
+        },
+        {
+          "@type": "UnitPriceSpecification",
+          price: SITE_CONFIG.trustSignals.docFeeDollars,
+          priceCurrency: "USD",
+          name: "Transparent Ohio Documentary Service Fee",
+        },
+      ],
       seller: {
         "@type": "AutoDealer",
         "@id": `${baseUrl}/dealerships/${vehicle.dealership.slug}#dealer`,

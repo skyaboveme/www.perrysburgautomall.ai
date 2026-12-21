@@ -360,6 +360,63 @@ export default async function VehicleDetailPage({
               }
             />
 
+            {/* Grade-A Transparent Price Breakdown ($385 Doc Fee + Zero Add-Ons) */}
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 text-xs shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="font-extrabold uppercase tracking-wide text-emerald-900">
+                  Grade-A Price Transparency
+                </span>
+                <span className="rounded-full bg-white px-2 py-0.5 font-bold text-emerald-800 ring-1 ring-emerald-300">
+                  {SITE_CONFIG.trustSignals.ratingValue}★ Rated
+                </span>
+              </div>
+              <dl className="mt-3 space-y-1.5 text-slate-800">
+                <div className="flex justify-between">
+                  <dt>Verified Campus Price</dt>
+                  <dd className="font-bold">
+                    {formatDollars(vehicle.salePriceCents)}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt>Ohio Documentary Fee</dt>
+                  <dd className="font-bold text-emerald-800">
+                    +${SITE_CONFIG.trustSignals.docFeeDollars}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt>Mandatory Dealer Add-Ons</dt>
+                  <dd className="font-bold text-emerald-800">$0</dd>
+                </div>
+                <div className="flex justify-between border-t border-emerald-200 pt-2 text-sm font-extrabold text-slate-950">
+                  <dt>Pre-Tax Campus Subtotal</dt>
+                  <dd>
+                    {formatDollars(
+                      vehicle.salePriceCents +
+                        SITE_CONFIG.trustSignals.docFeeDollars * 100
+                    )}
+                  </dd>
+                </div>
+              </dl>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {vehicle.section179Eligible && (
+                  <Link
+                    href="/commercial-fleet"
+                    className="rounded-lg bg-slate-950 px-2.5 py-1 font-semibold text-white hover:bg-sky-600"
+                  >
+                    Section 179 Eligible ({vehicle.gvwrLbs?.toLocaleString()} lb GVWR) →
+                  </Link>
+                )}
+                {vehicle.wholesaleEligible && (
+                  <Link
+                    href="/wholesale"
+                    className="rounded-lg bg-amber-400 px-2.5 py-1 font-bold text-slate-950 hover:bg-amber-300"
+                  >
+                    Dealer Wholesale Bid Eligible ({vehicle.daysInStock}d) →
+                  </Link>
+                )}
+              </div>
+            </div>
+
             {/* Dealership Campus Info Card */}
             <div className="rounded-2xl border border-slate-200 bg-white p-5 text-sm shadow-sm">
               <div className="font-bold text-slate-950">

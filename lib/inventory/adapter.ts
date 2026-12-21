@@ -46,6 +46,55 @@ export function normalizeRawVehicle(
   }
 
   const now = new Date().toISOString();
+  const daysInStock =
+    raw.daysInStock ??
+    (raw.condition === "used"
+      ? 38
+      : raw.condition === "cpo"
+      ? 29
+      : 16);
+
+  const wholesaleEligible =
+    raw.condition !== "new" &&
+    (daysInStock >= 55 || Boolean(raw.wholesaleFloorDollars));
+
+  const wholesaleFloorCents = wholesaleEligible
+    ? Math.round(
+        (raw.wholesaleFloorDollars ?? Math.round(raw.salePriceDollars * 0.87)) *
+          100
+      )
+    : undefined;
+
+  const gvwrLbs =
+    raw.gvwrLbs ??
+    (raw.bodyStyle === "Commercial Van"
+      ? 8600
+      : raw.model.includes("2500") || raw.model.includes("3500")
+      ? 11350
+      : raw.bodyStyle === "Truck"
+      ? 7100
+      : raw.model === "Yukon" ||
+        raw.model === "XC90" ||
+        raw.model === "Enclave" ||
+        raw.model === "Atlas" ||
+        raw.model === "Acadia"
+      ? 6200
+      : undefined);
+
+  const section179Eligible =
+    raw.section179Eligible ??
+    Boolean(
+      gvwrLbs &&
+        gvwrLbs > 6000 &&
+        (raw.bodyStyle === "Commercial Van" ||
+          raw.bodyStyle === "Truck" ||
+          raw.model === "Yukon" ||
+          raw.model === "XC90" ||
+          raw.model === "Enclave" ||
+          raw.model === "Atlas" ||
+          raw.model === "Acadia")
+    );
+
   return {
     vin: raw.vin.toUpperCase().trim(),
     stockNumber: raw.stockNumber.toUpperCase().trim(),
@@ -80,6 +129,11 @@ export function normalizeRawVehicle(
     dealerVdpUrl: raw.dealerVdpUrl,
     slug: buildVehicleSlug(raw),
     sourceAdapter: adapterName,
+    daysInStock,
+    wholesaleEligible,
+    wholesaleFloorCents,
+    gvwrLbs,
+    section179Eligible,
     firstSeenAt: now,
     lastSyncedAt: now,
   };

@@ -16,6 +16,13 @@ export async function GET() {
   const urls: Array<{ loc: string; lastmod: string; changefreq: string; priority: string }> = [
     { loc: `${base}/`, lastmod: now, changefreq: "daily", priority: "1.0" },
     { loc: `${base}/inventory`, lastmod: now, changefreq: "hourly", priority: "0.95" },
+    { loc: `${base}/compare`, lastmod: now, changefreq: "daily", priority: "0.9" },
+    { loc: `${base}/ev-hybrid`, lastmod: now, changefreq: "daily", priority: "0.9" },
+    { loc: `${base}/commercial-fleet`, lastmod: now, changefreq: "daily", priority: "0.9" },
+    { loc: `${base}/service-parts`, lastmod: now, changefreq: "daily", priority: "0.9" },
+    { loc: `${base}/collision`, lastmod: now, changefreq: "weekly", priority: "0.9" },
+    { loc: `${base}/trust-transparency`, lastmod: now, changefreq: "weekly", priority: "0.9" },
+    { loc: `${base}/wholesale`, lastmod: now, changefreq: "daily", priority: "0.8" },
     { loc: `${base}/guides`, lastmod: now, changefreq: "weekly", priority: "0.8" },
   ];
 

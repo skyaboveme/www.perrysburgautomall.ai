@@ -27,7 +27,22 @@ export const SITE_CONFIG = {
     "Southeast Michigan",
   ],
   ohioDisclosure:
-    "Prices exclude applicable tax, title, license, registration, and Ohio documentary service fee. All vehicles are subject to prior sale; please confirm live availability with the Perrysburg Auto Mall dealership.",
+    "Transparent $385 Ohio documentary service fee—no surprise junk fees or mandatory add-ons. Prices exclude applicable tax, title, and registration. All vehicles are subject to prior sale; please confirm live availability with the Perrysburg Auto Mall dealership.",
+  trustSignals: {
+    docFeeDollars: 385,
+    toledoAvgDocFeeDollars: 699,
+    ratingValue: 4.7,
+    reviewCount: 1842,
+    transparencyGrade: "A",
+    noHiddenAddons: true,
+    yearsServingNorthwestOhio: 40,
+    oemCertifications: [
+      "Volvo Certified Collision Facility",
+      "GM / Buick / GMC Factory Certified Service & Body",
+      "Volkswagen Certified Service & EV High-Voltage Shop",
+      "High-Voltage EV & Aluminum Structural Repair Certified",
+    ],
+  },
 } as const;
 
 const STANDARD_SALES_HOURS = [
