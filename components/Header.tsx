@@ -134,13 +134,13 @@ export function Header() {
 
           {/* Right Action CTA */}
           <div className="flex shrink-0 items-center gap-2">
-            <a
-              href="/#ai-concierge"
+            <Link
+              href="/#live-inventory"
               className="inline-flex items-center gap-1.5 rounded-sm bg-[#F36F21] px-3.5 py-2.5 text-xs font-bold uppercase tracking-wide text-white shadow-sm transition hover:bg-[#D95B14]"
             >
               <Sparkles className="h-3.5 w-3.5" />
-              <span>AI Car Finder</span>
-            </a>
+              <span>Browse Live Stock</span>
+            </Link>
           </div>
         </div>
       </div>

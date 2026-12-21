@@ -178,102 +178,36 @@ export default async function VehicleDetailPage({
             title={fullTitle}
           />
 
-          {/* Grounded AI Editorial Overview */}
-          <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1 text-xs font-bold text-sky-800">
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>VIN-Verified AI Vehicle Overview</span>
-              </div>
-              <div className="flex items-center gap-3 text-xs text-slate-500">
-                <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
-                  <ShieldCheck className="h-4 w-4" />
-                  Fact-Checked
-                </span>
-                <a
-                  href={`/vehicles/${vehicle.slug}/md`}
-                  className="inline-flex items-center gap-1 text-sky-700 hover:underline"
-                >
-                  <FileText className="h-3.5 w-3.5" />
-                  Markdown Spec
-                </a>
-              </div>
-            </div>
-
-            <h2 className="mt-4 text-xl font-bold text-slate-950">
-              {vehicle.aiContent.headline}
-            </h2>
-            <p className="mt-3 text-sm leading-7 text-slate-700">
-              {vehicle.aiContent.editorialSummary}
-            </p>
-
-            <h3 className="mt-6 text-sm font-bold uppercase tracking-wide text-slate-900">
-              Why This {vehicle.model} Fits Perrysburg &amp; Toledo Drivers
-            </h3>
-            <ul className="mt-3 space-y-2.5 text-sm text-slate-700">
-              {vehicle.aiContent.localFitBullets.map((bullet, idx) => (
-                <li key={idx} className="flex items-start gap-2.5">
-                  <Check className="mt-1 h-4 w-4 shrink-0 text-emerald-600" />
-                  <span>{bullet}</span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-6 rounded-xl bg-slate-50 p-4 text-xs leading-5 text-slate-600">
-              <strong className="text-slate-900">
-                Cross-Campus Comparison Note:{" "}
-              </strong>
-              {vehicle.aiContent.comparisonNotes}
-            </div>
-          </article>
-
-          {/* Complete Verified Specifications Table (semantic <dl> for Google & LLMs) */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-xl font-bold text-slate-950">
+          {/* Compact Verified Specs Grid */}
+          <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+            <h2 className="font-pam-serif text-lg font-bold text-black">
               Verified Specifications
             </h2>
-            <dl className="mt-4 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+            <dl className="mt-3 grid gap-x-6 gap-y-2 text-xs sm:grid-cols-2 sm:text-sm">
               {[
                 ["VIN", vehicle.vin],
-                ["Stock Number", vehicle.stockNumber],
+                ["Stock #", vehicle.stockNumber],
                 ["Dealership", vehicle.dealership.name],
-                ["Condition", condLabel],
-                ["Mileage", `${vehicle.mileage.toLocaleString()} miles`],
+                ["Mileage", `${vehicle.mileage.toLocaleString()} mi`],
                 ["Drivetrain", vehicle.drivetrain],
                 ["Engine", vehicle.engine],
                 ["Transmission", vehicle.transmission],
-                ["Fuel Type", vehicle.fuelType],
-                [
-                  "Fuel Economy / EV Range",
-                  vehicle.evRangeMiles
-                    ? `${vehicle.evRangeMiles} mi EPA electric range${
-                        vehicle.mpgHwy ? ` (${vehicle.mpgCity}/${vehicle.mpgHwy} MPG hybrid)` : ""
-                      }`
-                    : vehicle.mpgCity && vehicle.mpgHwy
-                    ? `${vehicle.mpgCity} City / ${vehicle.mpgHwy} Highway MPG`
-                    : "Heavy-Duty / Commercial Exempt",
-                ],
-                ["Body Style", vehicle.bodyStyle],
-                ["Seating Capacity", `${vehicle.seatingCapacity} Passengers`],
-                [
-                  "Max Towing Capacity",
-                  vehicle.towingCapacityLbs
-                    ? `${vehicle.towingCapacityLbs.toLocaleString()} lbs`
-                    : "See Owner's Manual",
-                ],
-                ["Exterior Color", vehicle.exteriorColor],
-                ["Interior Color", vehicle.interiorColor],
-                [
-                  "Original MSRP",
-                  formatDollars(vehicle.msrpCents),
-                ],
+                ["Fuel / Range", vehicle.evRangeMiles
+                  ? `${vehicle.evRangeMiles} mi EV`
+                  : vehicle.mpgCity && vehicle.mpgHwy
+                  ? `${vehicle.mpgCity}/${vehicle.mpgHwy} MPG`
+                  : vehicle.fuelType],
+                ["Exterior", vehicle.exteriorColor],
+                ["Interior", vehicle.interiorColor],
+                ["Seating", `${vehicle.seatingCapacity} Passengers`],
+                ["Original MSRP", formatDollars(vehicle.msrpCents)],
               ].map(([label, value]) => (
                 <div
                   key={label}
-                  className="flex justify-between gap-4 border-b border-slate-100 py-2"
+                  className="flex justify-between gap-4 border-b border-neutral-100 py-1.5"
                 >
-                  <dt className="text-slate-500">{label}</dt>
-                  <dd className="text-right font-semibold text-slate-950">
+                  <dt className="text-neutral-500">{label}</dt>
+                  <dd className="text-right font-semibold text-black">
                     {value}
                   </dd>
                 </div>
@@ -281,45 +215,58 @@ export default async function VehicleDetailPage({
             </dl>
           </section>
 
-          {/* Verified Features & Equipment */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-xl font-bold text-slate-950">
-              Key Features &amp; Equipment
+          {/* Verified Features Pills */}
+          <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+            <h2 className="font-pam-serif text-lg font-bold text-black">
+              Key Equipment
             </h2>
-            <ul className="mt-4 grid gap-2.5 text-sm text-slate-700 sm:grid-cols-2">
+            <ul className="mt-3 flex flex-wrap gap-2 text-xs text-neutral-800">
               {vehicle.features.map((feat) => (
                 <li
                   key={feat}
-                  className="flex items-start gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-1.5 font-medium"
                 >
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" />
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[#F36F21]" />
                   <span>{feat}</span>
                 </li>
               ))}
             </ul>
           </section>
 
-          {/* Vehicle-Specific FAQs (AEO / GEO Citability Block) */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-xl font-bold text-slate-950">
-              Frequently Asked Questions About Stock #{vehicle.stockNumber}
-            </h2>
-            <div className="mt-4 divide-y divide-slate-200">
+          {/* Concise AI Overview & Collapsible FAQs (Full SSR for Google & AI Crawlers, Clean for Humans) */}
+          <article className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F36F21]">
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Vehicle Summary &amp; FAQs</span>
+              </div>
+              <a
+                href={`/vehicles/${vehicle.slug}/md`}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-500 hover:text-black"
+              >
+                <FileText className="h-3.5 w-3.5" />
+                Markdown Spec
+              </a>
+            </div>
+            <p className="mt-2.5 text-sm leading-6 text-neutral-700">
+              {vehicle.aiContent.editorialSummary}
+            </p>
+            <div className="mt-4 divide-y divide-neutral-200 border-t border-neutral-200">
               {vehicle.aiContent.faqs.map((faq, idx) => (
-                <details key={idx} open={idx < 2} className="group py-3.5">
-                  <summary className="cursor-pointer list-none font-semibold text-slate-950 flex items-center justify-between gap-3">
+                <details key={idx} open={idx === 0} className="group py-3">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-black">
                     <span>{faq.question}</span>
-                    <span className="text-sky-600 text-lg group-open:rotate-45 transition">
+                    <span className="text-lg text-[#F36F21] transition group-open:rotate-45">
                       +
                     </span>
                   </summary>
-                  <p className="mt-2.5 text-sm leading-6 text-slate-600">
+                  <p className="mt-2 text-xs leading-6 text-neutral-600">
                     {faq.answer}
                   </p>
                 </details>
               ))}
             </div>
-          </section>
+          </article>
 
           {/* VDP-Scoped AI Concierge */}
           <AiConciergeWidget

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FloatingAiChat } from "@/components/FloatingAiChat";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
@@ -42,6 +43,7 @@ export default function RootLayout({
         <Header />
         {children}
         <Footer />
+        <FloatingAiChat />
       </body>
     </html>
   );
