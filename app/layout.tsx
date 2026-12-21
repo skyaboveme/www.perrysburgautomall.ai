@@ -37,7 +37,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-slate-50 text-slate-950">
+      <body className="min-h-screen bg-[#F7F7F7] text-[#141414]">
         <JsonLd data={buildCampusOrganizationGraph()} />
         <Header />
         {children}

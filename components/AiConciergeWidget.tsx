@@ -108,26 +108,26 @@ export function AiConciergeWidget({
   return (
     <section
       id="ai-concierge"
-      className={`overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 text-white shadow-xl ${
-        compact ? "" : "ring-1 ring-sky-500/20"
+      className={`overflow-hidden rounded-xl border border-neutral-800 bg-[#141414] text-white shadow-xl ${
+        compact ? "" : "ring-1 ring-[#F36F21]/30"
       }`}
     >
-      <div className="flex items-center justify-between border-b border-slate-800 bg-gradient-to-r from-slate-900 via-slate-900 to-sky-950/60 px-5 py-4">
+      <div className="flex items-center justify-between border-b border-neutral-800 bg-gradient-to-r from-black via-[#141414] to-[#0B4B6C]/70 px-5 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/20 text-sky-300 ring-1 ring-sky-400/30">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F36F21]/20 text-[#FF9B5E] ring-1 ring-[#F36F21]/40">
             <Sparkles className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-white sm:text-base">
-              PerrysburgAutoMall.AI Vehicle Concierge
+            <h2 className="font-pam-serif text-sm font-bold text-white sm:text-base">
+              PerrysburgAutoMall.AI Virtual Concierge
             </h2>
-            <p className="text-xs text-slate-400">
-              Grounded in live D1 inventory across Buick GMC · VW · Volvo · Pre-Owned
+            <p className="text-xs text-neutral-300">
+              Live Buick · GMC · VW · Volvo · Service, Collision &amp; Section 179
             </p>
           </div>
         </div>
-        <span className="hidden rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-500/30 sm:inline-flex">
-          Live Campus Stock
+        <span className="hidden rounded-sm bg-[#F36F21] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white sm:inline-flex">
+          Live Stock
         </span>
       </div>
 
@@ -158,8 +158,8 @@ export function AiConciergeWidget({
               <div
                 className={`rounded-2xl px-4 py-3 text-sm leading-6 whitespace-pre-line ${
                   msg.role === "user"
-                    ? "bg-sky-500 font-medium text-slate-950"
-                    : "border border-slate-800 bg-slate-900/90 text-slate-100"
+                    ? "bg-[#F36F21] font-semibold text-white"
+                    : "border border-neutral-800 bg-[#1F1F1F] text-neutral-100"
                 }`}
               >
                 {msg.content.replace(/\*\*/g, "")}
@@ -257,7 +257,7 @@ export function AiConciergeWidget({
           <button
             type="submit"
             disabled={loading || !input.trim()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-sky-400 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-sm bg-[#F36F21] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#D95B14] disabled:opacity-50"
           >
             <Send className="h-4 w-4" />
             <span className="hidden sm:inline">Ask AI</span>

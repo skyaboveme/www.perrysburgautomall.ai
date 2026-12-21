@@ -75,18 +75,18 @@ export function renderVehicleStudioSvg(
   )}">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0B1220"/>
-      <stop offset="55%" stop-color="#132038"/>
-      <stop offset="100%" stop-color="#0F172A"/>
+      <stop offset="0%" stop-color="#111111"/>
+      <stop offset="55%" stop-color="#222222"/>
+      <stop offset="100%" stop-color="#141414"/>
     </linearGradient>
     <radialGradient id="spot" cx="50%" cy="46%" r="52%">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.22"/>
-      <stop offset="65%" stop-color="#1E293B" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#0B1220" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#F36F21" stop-opacity="0.24"/>
+      <stop offset="65%" stop-color="#4B4B4B" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#111111" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1E293B" stop-opacity="0.85"/>
-      <stop offset="100%" stop-color="#090F1C" stop-opacity="1"/>
+      <stop offset="0%" stop-color="#262626" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#0A0A0A" stop-opacity="1"/>
     </linearGradient>
     <linearGradient id="paintGrad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="${escapeSvg(paint)}"/>
@@ -119,8 +119,8 @@ export function renderVehicleStudioSvg(
   )}</text>
 
   <!-- Top right price & stock pill -->
-  <rect x="706" y="26" width="180" height="52" rx="12" fill="#0F172A" fill-opacity="0.82" stroke="#334155"/>
-  <text x="796" y="50" text-anchor="middle" fill="#38BDF8" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="800">${escapeSvg(
+  <rect x="706" y="26" width="180" height="52" rx="6" fill="#0A0A0A" fill-opacity="0.86" stroke="#404040"/>
+  <text x="796" y="50" text-anchor="middle" fill="#F36F21" font-family="Georgia, serif" font-size="20" font-weight="800">${escapeSvg(
     priceStr
   )}</text>
   <text x="796" y="67" text-anchor="middle" fill="#94A3B8" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="600">STK #${escapeSvg(

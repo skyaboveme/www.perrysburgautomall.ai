@@ -14,6 +14,8 @@ export function buildCampusOrganizationGraph(baseUrl = SITE_CONFIG.domain) {
         "@id": `${baseUrl}/#organization`,
         name: SITE_CONFIG.campusName,
         alternateName: SITE_CONFIG.name,
+        logo: `${baseUrl}/images/perrysburg-auto-mall-logo.png`,
+        image: `${baseUrl}/images/perrysburg-auto-mall-logo.png`,
         url: baseUrl,
         telephone: SITE_CONFIG.mainPhone,
         priceRange: "$$-$$$$",

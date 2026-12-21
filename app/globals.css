@@ -2,20 +2,32 @@
 
 :root {
   color-scheme: light;
-  background: #f8fafc;
-  color: #0f172a;
+  --pam-orange: #f36f21;
+  --pam-orange-dark: #d95b14;
+  --pam-black: #000000;
+  --pam-charcoal: #4b4b4b;
+  --pam-surface: #ffffff;
+  --pam-canvas: #f7f7f7;
+  --pam-border: #e5e5e5;
+  --pam-chat-teal: #0b4b6c;
+  background: var(--pam-canvas);
+  color: #141414;
   font-family:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, sans-serif;
+    "Open Sans", Inter, ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 body {
   margin: 0;
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: var(--pam-canvas);
+  color: #141414;
   -webkit-font-smoothing: antialiased;
 }
 
 a {
   color: inherit;
+}
+
+.font-pam-serif {
+  font-family: Georgia, "Times New Roman", Cambria, Times, serif;
 }
