@@ -55,7 +55,7 @@ export function Footer() {
                   24/7 Service &amp; Parts
                 </Link>
                 <Link href="/collision" className="hover:text-black">
-                  OEM Collision
+                  The Wreck Center
                 </Link>
                 <Link href="/commercial-fleet" className="hover:text-black">
                   Commercial &amp; Fleet

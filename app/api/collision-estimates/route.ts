@@ -7,9 +7,19 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   return Response.json(
     {
-      facility: "Perrysburg Auto Mall OEM-Certified Collision & EV Body Shop",
+      facility: "The Wreck Center at Perrysburg Auto Mall",
       address: SITE_CONFIG.campusAddress,
       phone: SITE_CONFIG.mainPhone,
+      email: "wreckcenter@pbautomall.com",
+      hours: "Mon-Fri 7:30 AM - 5:00 PM (Sat-Sun Closed)",
+      facilitySqFt: 23500,
+      insuranceCarriersAcceptedCount: 43,
+      lifetimeRepairWarranty: true,
+      axaltaWaterBasedPaint: true,
+      driveThroughEstimateBays: true,
+      downdraftSprayBooths: 4,
+      frameMachines: 2,
+      onSiteCarRentals: true,
       oemCertifications: SITE_CONFIG.trustSignals.oemCertifications,
       evHighVoltageShutdownCertified: true,
       aluminumStructuralRepairCertified: true,

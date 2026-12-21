@@ -18,10 +18,10 @@ const CAMPUS_PHOTO_STRIP = [
     img: "https://pictures.dealer.com/p/perrysburgautomall/1234/faa5f9a4793b417ab13d1bef49151669.png?impolicy=downsize_bkpt&w=1440",
   },
   {
-    title: "Service & Collision",
-    caption: "24/7 bay booking · Volvo & EV certified",
-    href: "/service-parts",
-    img: "https://images.dealer.com/graphics/Service_and_Parts/service_general_010.jpg?impolicy=downsize_bkpt&w=624",
+    title: "The Wreck Center",
+    caption: "23,500 sq. ft. collision · 43+ insurers · lifetime warranty",
+    href: "/collision",
+    img: "https://pictures.dealer.com/p/perrysburgbodyshop/0763/4c9f012c11d09e8cdd17a0b41bb8afd1x.jpg?impolicy=downsize_bkpt&w=1440",
   },
   {
     title: "Commercial & Fleet",

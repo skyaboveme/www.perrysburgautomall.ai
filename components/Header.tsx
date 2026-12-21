@@ -36,7 +36,7 @@ const APP_MENU_GROUPS = [
     label: "Ownership & Services",
     links: [
       { href: "/service-parts", label: "24/7 Service Bays & OEM Parts" },
-      { href: "/collision", label: "OEM-Certified Collision Center" },
+      { href: "/collision", label: "The Wreck Center (Collision)" },
       { href: "/trust-transparency", label: "$385 Doc Fee & Transparency" },
       { href: "/wholesale", label: "Dealer Wholesale Desk" },
       { href: "/guides", label: "Northwest Ohio Buyer Guides" },
@@ -80,7 +80,7 @@ export function Header() {
               Service
             </Link>
             <Link href="/collision" className="transition hover:text-black">
-              Collision
+              Wreck Center
             </Link>
             <Link
               href="/commercial-fleet"
