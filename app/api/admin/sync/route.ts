@@ -2,19 +2,20 @@ import {
   enrichSingleVehicleByVin,
   runInventorySync,
 } from "@/lib/db/repository";
-import {
-  CsvSyndicationAdapter,
-  SeedInventoryAdapter,
-} from "@/lib/inventory/adapter";
+import { getWorkerEnv } from "@/lib/env";
+import { CsvSyndicationAdapter } from "@/lib/inventory/adapter";
+import { CampusFeedAdapter } from "@/lib/inventory/feed-adapter";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
+    const env = await getWorkerEnv();
     const body = (await request.json().catch(() => ({}))) as {
-      action?: "sync_seed" | "sync_csv" | "enrich_vin";
+      action?: "sync_feed" | "sync_seed" | "sync_csv" | "enrich_vin";
       useGemini?: boolean;
       csvText?: string;
+      feedUrl?: string;
       vin?: string;
     };
 
@@ -42,7 +43,8 @@ export async function POST(request: Request) {
       return Response.json({ ok: true, syncRun });
     }
 
-    const syncRun = await runInventorySync(new SeedInventoryAdapter(), {
+    const remoteUrl = body.feedUrl?.trim() || env.INVENTORY_FEED_URL;
+    const syncRun = await runInventorySync(new CampusFeedAdapter(remoteUrl), {
       useGemini: Boolean(body.useGemini),
       geminiLimit: 3,
     });

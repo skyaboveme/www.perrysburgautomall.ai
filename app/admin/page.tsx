@@ -172,6 +172,8 @@ export default async function AdminPage() {
             ["/sitemap.xml", "Dynamic XML Sitemap (VDPs, Dealerships, All 7 Hubs, Guides)"],
             ["/llms.txt", "Concise AI Discovery Directory + Trust Signals"],
             ["/llms-full.txt", "Full VIN-Level Markdown Inventory Catalog"],
+            ["/feeds/campus-inventory-feed.json", "Structured Campus Inventory Feed (JSON — 29 Real Snapshot Vehicles)"],
+            ["/feeds/campus-inventory-feed.csv", "vAuto / HomeNet Compatible Feed Export (CSV + Real Photos)"],
             ["/feeds/google-vehicles.tsv", "Google Merchant Center Vehicle Listings TSV Feed"],
             ["/api/v1/vehicles", "Public Filterable JSON Inventory API"],
             ["/api/v1/wholesale", "Aged-Unit Wholesale Liquidation JSON Feed"],

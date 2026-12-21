@@ -64,6 +64,7 @@ export async function GET(request: Request) {
         vdpUrl: `${SITE_CONFIG.domain}/vehicles/${v.slug}`,
         markdownUrl: `${SITE_CONFIG.domain}/vehicles/${v.slug}/md`,
         dealerVdpUrl: v.dealerVdpUrl,
+        imageUrls: v.media.map((m) => m.sourceUrl),
         aiSummary: v.aiContent.editorialSummary,
         semanticTags: v.aiContent.semanticTags,
       })),

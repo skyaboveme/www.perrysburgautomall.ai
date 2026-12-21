@@ -5,6 +5,7 @@ export interface WorkerEnvBindings {
   ADMIN_TOKEN?: string;
   INDEXNOW_KEY?: string;
   SITE_URL?: string;
+  INVENTORY_FEED_URL?: string;
 }
 
 export async function getWorkerEnv(): Promise<WorkerEnvBindings> {
@@ -18,6 +19,8 @@ export async function getWorkerEnv(): Promise<WorkerEnvBindings> {
       ADMIN_TOKEN: env.ADMIN_TOKEN || process.env.ADMIN_TOKEN,
       INDEXNOW_KEY: env.INDEXNOW_KEY || process.env.INDEXNOW_KEY,
       SITE_URL: env.SITE_URL || process.env.SITE_URL,
+      INVENTORY_FEED_URL:
+        env.INVENTORY_FEED_URL || process.env.INVENTORY_FEED_URL,
     };
   } catch {
     return {
@@ -25,6 +28,7 @@ export async function getWorkerEnv(): Promise<WorkerEnvBindings> {
       ADMIN_TOKEN: process.env.ADMIN_TOKEN,
       INDEXNOW_KEY: process.env.INDEXNOW_KEY,
       SITE_URL: process.env.SITE_URL,
+      INVENTORY_FEED_URL: process.env.INVENTORY_FEED_URL,
     };
   }
 }

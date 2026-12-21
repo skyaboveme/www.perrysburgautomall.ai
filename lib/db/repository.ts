@@ -8,7 +8,7 @@ import {
   getDealershipById,
 } from "../dealerships";
 import { getWorkerEnv } from "../env";
-import { SeedInventoryAdapter } from "../inventory/adapter";
+import { CampusFeedAdapter } from "../inventory/feed-adapter";
 import type {
   CollisionEstimateRecord,
   Dealership,
@@ -249,7 +249,27 @@ const memoryStore: MemoryStore = {
 
 let d1Bootstrapped = false;
 
-function buildDefaultMedia(v: VehicleRecord): VehicleMedia[] {
+function buildMediaForVehicle(
+  v: VehicleRecord,
+  imageUrls?: string[]
+): VehicleMedia[] {
+  if (imageUrls && imageUrls.length > 0) {
+    const angleTags = [
+      "exterior-front",
+      "exterior-side",
+      "exterior-rear",
+      "interior-cabin",
+    ];
+    return imageUrls.slice(0, 8).map((url, idx) => ({
+      id: `${v.vin}_${idx}`,
+      vin: v.vin,
+      sourceUrl: url,
+      sortOrder: idx,
+      aiAltText: `${v.year} ${v.make} ${v.model} ${v.trim} in ${v.exteriorColor} — Photo ${idx + 1} at Perrysburg Auto Mall, Perrysburg, OH`,
+      angleTag: angleTags[idx] ?? `photo-${idx + 1}`,
+    }));
+  }
+
   const angles = [
     { tag: "exterior-front", label: "Front 3/4 Studio View" },
     { tag: "exterior-side", label: "Side Profile View" },
@@ -283,20 +303,35 @@ async function ensureVehicleExtensionColumns(db: D1Database): Promise<void> {
 }
 
 async function ensureInitialized(db?: D1Database): Promise<void> {
+  const env = await getWorkerEnv();
   if (db) {
     if (!d1Bootstrapped) {
       await db.batch(BOOTSTRAP_STATEMENTS.map((sql) => db.prepare(sql)));
       await ensureVehicleExtensionColumns(db);
-      const existing = await db
-        .prepare("SELECT COUNT(*) as cnt FROM vehicles")
+      const feedRows = await db
+        .prepare(
+          "SELECT COUNT(*) as cnt FROM vehicles WHERE source_adapter IN ('campus-feed-v1', 'live-remote-feed-v1')"
+        )
         .first<{ cnt: number }>();
-      const aged = await db
-        .prepare("SELECT COUNT(*) as cnt FROM vehicles WHERE wholesale_eligible = 1")
+      const legacySeedRows = await db
+        .prepare("SELECT COUNT(*) as cnt FROM vehicles WHERE source_adapter = 'seed-campus-v1'")
         .first<{ cnt: number }>();
       d1Bootstrapped = true;
-      if (!existing || Number(existing.cnt) < 50 || !aged || Number(aged.cnt) === 0) {
+
+      if (!feedRows || Number(feedRows.cnt) === 0 || (legacySeedRows && Number(legacySeedRows.cnt) > 0)) {
+        // Retire synthetic seed rows so only real feed vehicles appear in active inventory
+        await db
+          .prepare("DELETE FROM vehicle_media WHERE vin IN (SELECT vin FROM vehicles WHERE source_adapter = 'seed-campus-v1')")
+          .run();
+        await db
+          .prepare("DELETE FROM vehicle_ai_content WHERE vin IN (SELECT vin FROM vehicles WHERE source_adapter = 'seed-campus-v1')")
+          .run();
+        await db
+          .prepare("DELETE FROM vehicles WHERE source_adapter = 'seed-campus-v1'")
+          .run();
+
         await seedDealershipsD1(db);
-        await runInventorySync(new SeedInventoryAdapter(), { db });
+        await runInventorySync(new CampusFeedAdapter(env.INVENTORY_FEED_URL), { db });
       }
     }
     return;
@@ -304,7 +339,7 @@ async function ensureInitialized(db?: D1Database): Promise<void> {
 
   if (!memoryStore.initialized) {
     memoryStore.initialized = true;
-    await runInventorySync(new SeedInventoryAdapter());
+    await runInventorySync(new CampusFeedAdapter(env.INVENTORY_FEED_URL));
   }
 }
 
@@ -387,7 +422,7 @@ export async function runInventorySync(
         const vehicle = adapter.normalize(raw);
         incomingVins.add(vehicle.vin);
         const dealership = getDealershipById(vehicle.dealershipId)!;
-        const media = buildDefaultMedia(vehicle);
+        const media = buildMediaForVehicle(vehicle, raw.imageUrls);
 
         let aiContent: VehicleAiContent;
         if (geminiRemaining > 0 && env.GEMINI_API_KEY) {
@@ -498,6 +533,11 @@ export async function runInventorySync(
               vehicle.lastSyncedAt,
               null
             )
+            .run();
+
+          await db
+            .prepare("DELETE FROM vehicle_media WHERE vin = ?")
+            .bind(vehicle.vin)
             .run();
 
           for (const m of media) {
@@ -698,7 +738,10 @@ interface D1JoinedVehicleRow {
   ai_generated_at: string | null;
 }
 
-function hydrateJoinedRow(row: D1JoinedVehicleRow): VehicleWithDetails {
+function hydrateJoinedRow(
+  row: D1JoinedVehicleRow,
+  mediaRows?: VehicleMedia[]
+): VehicleWithDetails {
   const vehicle: VehicleRecord = {
     vin: row.vin,
     stockNumber: row.stock_number,
@@ -763,7 +806,10 @@ function hydrateJoinedRow(row: D1JoinedVehicleRow): VehicleWithDetails {
   return {
     ...vehicle,
     dealership,
-    media: buildDefaultMedia(vehicle),
+    media:
+      mediaRows && mediaRows.length > 0
+        ? mediaRows
+        : buildMediaForVehicle(vehicle),
     aiContent,
   };
 }
@@ -776,26 +822,56 @@ export async function getAllVehicles(options?: {
 
   if (env.DB) {
     const whereClause = options?.includeSold ? "" : "WHERE v.status = 'active'";
-    const res = await env.DB.prepare(
-      `SELECT
-        v.*,
-        a.content_hash AS ai_content_hash,
-        a.headline AS ai_headline,
-        a.editorial_summary AS ai_editorial_summary,
-        a.local_fit_bullets_json AS ai_local_fit_bullets_json,
-        a.faqs_json AS ai_faqs_json,
-        a.semantic_tags_json AS ai_semantic_tags_json,
-        a.comparison_notes AS ai_comparison_notes,
-        a.fact_check_passed AS ai_fact_check_passed,
-        a.model_version AS ai_model_version,
-        a.generated_at AS ai_generated_at
-       FROM vehicles v
-       LEFT JOIN vehicle_ai_content a ON a.vin = v.vin
-       ${whereClause}
-       ORDER BY v.year DESC, v.sale_price_cents ASC`
-    ).all<D1JoinedVehicleRow>();
+    const [res, mediaRes] = await Promise.all([
+      env.DB.prepare(
+        `SELECT
+          v.*,
+          a.content_hash AS ai_content_hash,
+          a.headline AS ai_headline,
+          a.editorial_summary AS ai_editorial_summary,
+          a.local_fit_bullets_json AS ai_local_fit_bullets_json,
+          a.faqs_json AS ai_faqs_json,
+          a.semantic_tags_json AS ai_semantic_tags_json,
+          a.comparison_notes AS ai_comparison_notes,
+          a.fact_check_passed AS ai_fact_check_passed,
+          a.model_version AS ai_model_version,
+          a.generated_at AS ai_generated_at
+         FROM vehicles v
+         LEFT JOIN vehicle_ai_content a ON a.vin = v.vin
+         ${whereClause}
+         ORDER BY v.year DESC, v.sale_price_cents ASC`
+      ).all<D1JoinedVehicleRow>(),
+      env.DB.prepare(
+        "SELECT id, vin, r2_key, source_url, sort_order, ai_alt_text, angle_tag FROM vehicle_media ORDER BY sort_order ASC"
+      ).all<{
+        id: string;
+        vin: string;
+        r2_key: string | null;
+        source_url: string;
+        sort_order: number;
+        ai_alt_text: string;
+        angle_tag: string;
+      }>(),
+    ]);
 
-    return (res.results ?? []).map(hydrateJoinedRow);
+    const mediaByVin = new Map<string, VehicleMedia[]>();
+    for (const m of mediaRes.results ?? []) {
+      const list = mediaByVin.get(m.vin) ?? [];
+      list.push({
+        id: m.id,
+        vin: m.vin,
+        r2Key: m.r2_key ?? undefined,
+        sourceUrl: m.source_url,
+        sortOrder: Number(m.sort_order),
+        aiAltText: m.ai_alt_text,
+        angleTag: m.angle_tag,
+      });
+      mediaByVin.set(m.vin, list);
+    }
+
+    return (res.results ?? []).map((row) =>
+      hydrateJoinedRow(row, mediaByVin.get(row.vin))
+    );
   }
 
   const all: VehicleWithDetails[] = [];
@@ -805,7 +881,7 @@ export async function getAllVehicles(options?: {
     all.push({
       ...v,
       dealership,
-      media: memoryStore.media.get(v.vin) ?? buildDefaultMedia(v),
+      media: memoryStore.media.get(v.vin) ?? buildMediaForVehicle(v),
       aiContent:
         memoryStore.aiContent.get(v.vin) ??
         buildGroundedDeterministicAiContent(v, dealership),

@@ -55,16 +55,16 @@ export function AdminConsoleClient({ sampleVin }: { sampleVin: string }) {
               type="button"
               disabled={busy !== null}
               onClick={() =>
-                runAction("seed", { action: "sync_seed", useGemini: false })
+                runAction("feed", { action: "sync_feed", useGemini: false })
               }
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-black px-4 py-2 text-xs font-bold text-white hover:bg-[#F36F21] disabled:opacity-50"
             >
-              {busy === "seed" ? (
+              {busy === "feed" ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
                 <RefreshCw className="h-3.5 w-3.5" />
               )}
-              <span>Re-Sync Campus Seed</span>
+              <span>Re-Sync Campus Feed</span>
             </button>
             <button
               type="button"

@@ -241,6 +241,10 @@ export class CsvSyndicationAdapter implements InventorySourceAdapter {
           .slice(0, 12),
         highlights: [condition.toUpperCase(), normalizeDrivetrain(get(["drivetrain", "drive"], "AWD"))],
         dealerVdpUrl: get(["vdp_url", "link", "url"], "https://www.perrysburgautomall.com"),
+        imageUrls: get(["image_urls", "images", "photos", "image_link"])
+          .split(/[|;]/)
+          .map((u) => u.trim())
+          .filter((u) => u.startsWith("http")),
       });
     }
     return records;

@@ -53,7 +53,11 @@ export async function GET() {
     const price = `${(v.salePriceCents / 100).toFixed(2)} USD`;
     const mileage = `${v.mileage} miles`;
     const link = `${base}/vehicles/${v.slug}?store={store_code}`;
-    const img = `${base}/api/media/${v.vin}`;
+    const firstMedia = v.media[0]?.sourceUrl;
+    const img =
+      firstMedia && firstMedia.startsWith("http")
+        ? firstMedia
+        : `${base}/api/media/${v.vin}`;
 
     rows.push(
       [

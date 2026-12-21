@@ -13,6 +13,7 @@ import { AiConciergeWidget } from "@/components/AiConciergeWidget";
 import { JsonLd } from "@/components/JsonLd";
 import { LeadCaptureForm } from "@/components/LeadCaptureForm";
 import { VehicleCard } from "@/components/VehicleCard";
+import { VehicleGallery } from "@/components/VehicleGallery";
 import { formatDollars } from "@/lib/ai/enrichment";
 import { calculateMonthlyPayment } from "@/lib/ai/assistant";
 import {
@@ -170,30 +171,12 @@ export default async function VehicleDetailPage({
       <div className="mt-8 grid gap-8 lg:grid-cols-12">
         {/* LEFT COLUMN: Visuals, Specs, Grounded AI Copy, FAQs */}
         <div className="space-y-8 lg:col-span-8">
-          {/* Studio Gallery */}
-          <div className="space-y-3">
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-sm">
-              <img
-                src={vehicle.media[0]?.sourceUrl}
-                alt={vehicle.media[0]?.aiAltText}
-                className="aspect-[16/9] w-full object-cover"
-              />
-            </div>
-            <div className="grid grid-cols-3 gap-3">
-              {vehicle.media.map((m) => (
-                <div
-                  key={m.id}
-                  className="overflow-hidden rounded-xl border border-slate-200 bg-slate-900"
-                >
-                  <img
-                    src={m.sourceUrl}
-                    alt={m.aiAltText}
-                    className="aspect-[16/9] w-full object-cover"
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
+          {/* Interactive Real Photo Gallery (with studio SVG fallback) */}
+          <VehicleGallery
+            media={vehicle.media}
+            fallbackUrl={`/api/media/${vehicle.vin}`}
+            title={fullTitle}
+          />
 
           {/* Grounded AI Editorial Overview */}
           <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
